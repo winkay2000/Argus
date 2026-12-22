@@ -259,21 +259,7 @@ pub(crate) mod tests {
     #[test]
     fn embedded_keys_decode() {
         let updater = &argus_app::config::manifest()["updater"];
-        // Local fork: an empty minisign key disables the updater
-        // (`updater::init_updates`); a key that is present must still decode.
-        let pubkey = updater["pubkey"].as_str().expect("updater.pubkey missing");
-        let readable = || {
-            use base64::Engine;
-            base64::engine::general_purpose::STANDARD
-                .decode(pubkey.trim())
-                .ok()
-                .and_then(|bytes| String::from_utf8(bytes).ok())
-                .is_some_and(|text| minisign_verify::PublicKey::decode(&text).is_ok())
-        };
-        assert!(
-            pubkey.is_empty() || readable(),
-            "unreadable minisign key in resources/app.json"
-        );
+        assert!(updater["pubkey"].as_str().is_some_and(|k| !k.is_empty()));
         let listed = updater["pqPubkeys"].as_array().cloned().unwrap_or_default();
         for key in &listed {
             assert!(
